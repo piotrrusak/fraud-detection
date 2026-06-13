@@ -1,4 +1,12 @@
 from __future__ import annotations
+from sklearn.metrics import (
+    average_precision_score,
+    confusion_matrix,
+    f1_score,
+    precision_score,
+    recall_score,
+    roc_auc_score,
+)
 
 from pathlib import Path
 import json
@@ -133,12 +141,14 @@ def _metrics(y_true: np.ndarray, scores: np.ndarray) -> dict[str, Any]:
     y_pred = (scores >= threshold).astype(int)
 
     result.update(
-        roc_auc=float(roc_auc_score(y_true, scores)),
-        auc_pr=float(average_precision_score(y_true, scores)),
-        f1=float(f1_score(y_true, y_pred, zero_division=0)),
-        threshold=threshold,
-        confusion_matrix=confusion_matrix(y_true, y_pred).tolist(),
-    )
+    roc_auc=float(roc_auc_score(y_true, scores)),
+    auc_pr=float(average_precision_score(y_true, scores)),
+    precision=float(precision_score(y_true, y_pred, zero_division=0)),
+    recall=float(recall_score(y_true, y_pred, zero_division=0)),
+    f1=float(f1_score(y_true, y_pred, zero_division=0)),
+    threshold=threshold,
+    confusion_matrix=confusion_matrix(y_true, y_pred).tolist(),
+)
     return result
 
 
@@ -319,8 +329,11 @@ def train_static_ieeecis(
 
         train_metrics = model_result["train"]
         click.echo(
-            f"  train: AUC-PR={train_metrics['auc_pr']}, "
-            f"AUC-ROC={train_metrics['roc_auc']}, F1={train_metrics['f1']}"
+            f"  train: AUC-PR={train_metrics['auc_pr']:.4f}, "
+            f"AUC-ROC={train_metrics['roc_auc']:.4f}, "
+            f"precision={train_metrics['precision']:.4f}, "
+            f"recall={train_metrics['recall']:.4f}, "
+            f"F1={train_metrics['f1']:.4f}"
         )
 
     best_model = max(results, key=lambda n: results[n]["selection_score"])
