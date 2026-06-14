@@ -18,23 +18,9 @@ Jeśli wolisz pominąć większość tego setupu — w repozytorium leży `fraud
 ## 1. Instalacja PDM
 
 ```powershell
-python -m pip install --user pdm
+powershell -ExecutionPolicy ByPass -c "irm https://pdm-project.org/install.ps1 | iex"
 ```
 
-PDM ląduje w `C:\Users\<user>\AppData\Roaming\Python\Python311\Scripts`, którego domyślnie nie ma w PATH. Dwa rozwiązania, oba poprawne:
-
-**Wariant A (bez ruszania PATH)** — wołaj `python -m pdm` zamiast `pdm`.
-
-**Wariant B (dorzucenie do user PATH, jednorazowo)**:
-
-```powershell
-$userPath = [Environment]::GetEnvironmentVariable("Path", "User")
-[Environment]::SetEnvironmentVariable(
-    "Path",
-    $userPath + ";C:\Users\$env:USERNAME\AppData\Roaming\Python\Python311\Scripts",
-    "User"
-)
-```
 
 Po tym **zamknij i otwórz PowerShell od nowa**. Weryfikacja:
 
@@ -111,6 +97,7 @@ pdm run fd split-ieeecis
 pdm run fd preprocess-ieeecis
 pdm run fd build-graphs-ieeecis
 pdm run fd train-static-ieeecis
+pdm run fd train-continual-pyclad-ieeecis
 ```
 
 | Komenda | Wejście | Wyjście | Czas (CPU) |
